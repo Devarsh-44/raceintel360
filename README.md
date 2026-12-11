@@ -208,6 +208,61 @@ curl http://localhost:8000/api/v1/analytics/season-summary?year=2024
 curl "http://localhost:8000/api/v1/analytics/circuit-performance?location=Monaco"
 ```
 
+## Strategy Model
+
+The strategy endpoints run on a lap-time model trained from `data/lap_model_dataset.csv`.
+The trained files are committed in `models/`, so the API works without retraining.
+
+**How it works** (`strategy/lap_model.py`): predicted lap time = base pace + tyre & fuel effect.
+
+- **Tyre & fuel model** (`models/tyre_model.json`): a fixed-effects regression fitted on laps
+  *within* each race and driver (2022+ regulations). It estimates fuel effect, each dry
+  compound's pace offset and degradation per lap, with per-track adjustments shrunk toward
+  the global values. Current global estimates: fuel ≈ 0.044 s per lap of fuel; vs HARD, SOFT
+  ≈ −0.64 s and MEDIUM ≈ −0.13 s; degradation S 0.068 / M 0.035 / H 0.026 s per lap.
+- **Base pace model** (`models/lap_time_model.pkl`): gradient boosting on year, track, driver
+  and position.
+
+Training data is cleaned first: duplicate laps, lap 1, in/out laps, safety-car/slow laps and
+wet races are removed.
+
+**Accuracy** (5-fold cross-validation holding out whole races):
+
+| Metric | Model | Baseline |
+|---|---|---|
+| Lap-to-lap error within a race (what strategy depends on) | 0.66 s | 0.91 s (constant per race) |
+| Absolute lap time on an unseen race | 3.55 s | 3.81 s (track median) |
+
+Absolute pace for a new race depends on weather and car development, which the data does not
+include, so treat total race times as estimates and **compare strategies by their gaps**.
+
+**Limitations:** dry compounds only; no safety cars, traffic or undercuts; tyres are assumed
+new at each stop; pit loss is a single number you supply (`pit_loss_s`, ≈18–30 s by track).
+
+**Endpoints**
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /strategy/simulate` | Compare your strategies; returns totals, gaps, pit laps, lap-by-lap times |
+| `POST /strategy/optimize` | Search every 1–3 stop strategy and return the fastest compound sequences with their best pit laps |
+| `GET /strategy/tyre-degradation` | Predicted lap time vs tyre age per compound at a track, plus offsets and degradation rates |
+| `GET /model/info` | Training metrics, covered tracks/drivers, per-track tyre estimates |
+
+```bash
+curl -X POST localhost:8000/strategy/optimize -H "content-type: application/json" \
+  -d '{"year": 2023, "race_name": "Bahrain Grand Prix", "driver_code": "VER", "total_laps": 57}'
+```
+
+**Retrain** after updating the dataset (about 30 s), then run the tests:
+
+```bash
+python scripts/train_model.py
+python -m pytest tests
+```
+
+Train with the same scikit-learn version the server uses (pinned in `requirements.txt`),
+otherwise the saved model may not load.
+
 ## Configuration
 
 Edit `config/config.env` to configure:

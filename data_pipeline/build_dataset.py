@@ -59,6 +59,10 @@ def clean_and_engineer(df: pd.DataFrame) -> pd.DataFrame:
 
     Add your own ideas here if needed.
     """
+    # Each (race, driver, lap) must appear once; duplicate rows in the DB
+    # previously doubled laps and corrupted lap_in_stint.
+    df = df.drop_duplicates(["race_id", "driver_id", "lap_number"])
+
     # Drop obvious bad lap times (<= 0 or extremely long)
     df = df[df["lap_time_secs"] > 0]
 

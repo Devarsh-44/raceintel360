@@ -1,0 +1,789 @@
+{
+  "trained_at": "2026-12-11T19:30:35+00:00",
+  "training_rows": 78352,
+  "training_races": 83,
+  "metrics": {
+    "cv": "GroupKFold by race, 5 folds",
+    "absolute_mae_s": 3.548,
+    "absolute_mae_s_track_median_baseline": 3.806,
+    "within_race_mae_s": 0.655,
+    "within_race_mae_s_2022_plus": 0.584,
+    "within_race_mae_s_constant_baseline": 0.912
+  },
+  "tyre_model_global": {
+    "fuel": 0.04383,
+    "is_SOFT": -0.63545,
+    "is_MEDIUM": -0.12953,
+    "age_SOFT": 0.06762,
+    "age_MEDIUM": 0.03507,
+    "age_HARD": 0.02574,
+    "stint1": 0.18867,
+    "early": 0.17017
+  },
+  "drivers": [
+    "AIT",
+    "ALB",
+    "ALO",
+    "BOT",
+    "DEV",
+    "FIT",
+    "GAS",
+    "GIO",
+    "GRO",
+    "HAM",
+    "HUL",
+    "KUB",
+    "KVY",
+    "LAT",
+    "LAW",
+    "LEC",
+    "MAG",
+    "MAZ",
+    "MSC",
+    "NOR",
+    "OCO",
+    "PER",
+    "PIA",
+    "RAI",
+    "RIC",
+    "RUS",
+    "SAI",
+    "SAR",
+    "STR",
+    "TSU",
+    "VER",
+    "VET",
+    "ZHO"
+  ],
+  "races": [
+    {
+      "race_name": "70th Anniversary Grand Prix",
+      "years": [
+        2020
+      ],
+      "typical_laps": 52,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.13,
+          "degradation_s_per_lap": 0.0351
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0257
+        }
+      }
+    },
+    {
+      "race_name": "Abu Dhabi Grand Prix",
+      "years": [
+        2019,
+        2020,
+        2022,
+        2023
+      ],
+      "typical_laps": 58,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.631,
+          "degradation_s_per_lap": 0.1171
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.134,
+          "degradation_s_per_lap": 0.0902
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0516
+        }
+      }
+    },
+    {
+      "race_name": "Australian Grand Prix",
+      "years": [
+        2019,
+        2022,
+        2023
+      ],
+      "typical_laps": 58,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.637,
+          "degradation_s_per_lap": 0.058
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.139,
+          "degradation_s_per_lap": 0.019
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.01
+        }
+      }
+    },
+    {
+      "race_name": "Austrian Grand Prix",
+      "years": [
+        2019,
+        2020,
+        2022,
+        2023
+      ],
+      "typical_laps": 71,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.068
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.132,
+          "degradation_s_per_lap": 0.0684
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0765
+        }
+      }
+    },
+    {
+      "race_name": "Azerbaijan Grand Prix",
+      "years": [
+        2019,
+        2021,
+        2022,
+        2023
+      ],
+      "typical_laps": 51,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.639,
+          "degradation_s_per_lap": 0.0416
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.137,
+          "degradation_s_per_lap": 0.0172
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.01
+        }
+      }
+    },
+    {
+      "race_name": "Bahrain Grand Prix",
+      "years": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "typical_laps": 57,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.614,
+          "degradation_s_per_lap": 0.1252
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.14,
+          "degradation_s_per_lap": 0.0865
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0578
+        }
+      }
+    },
+    {
+      "race_name": "Belgian Grand Prix",
+      "years": [
+        2019,
+        2020,
+        2022,
+        2023
+      ],
+      "typical_laps": 44,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.632,
+          "degradation_s_per_lap": 0.0894
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.137,
+          "degradation_s_per_lap": 0.1294
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0976
+        }
+      }
+    },
+    {
+      "race_name": "British Grand Prix",
+      "years": [
+        2019,
+        2020,
+        2022,
+        2023
+      ],
+      "typical_laps": 52,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.629,
+          "degradation_s_per_lap": 0.037
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.128,
+          "degradation_s_per_lap": 0.0131
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.01
+        }
+      }
+    },
+    {
+      "race_name": "Canadian Grand Prix",
+      "years": [
+        2019,
+        2022,
+        2023
+      ],
+      "typical_laps": 70,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0695
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.126,
+          "degradation_s_per_lap": 0.037
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.034
+        }
+      }
+    },
+    {
+      "race_name": "Chinese Grand Prix",
+      "years": [
+        2019
+      ],
+      "typical_laps": 56,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.13,
+          "degradation_s_per_lap": 0.0351
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0257
+        }
+      }
+    },
+    {
+      "race_name": "Dutch Grand Prix",
+      "years": [
+        2022
+      ],
+      "typical_laps": 72,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.634,
+          "degradation_s_per_lap": 0.0692
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.135,
+          "degradation_s_per_lap": 0.0455
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0414
+        }
+      }
+    },
+    {
+      "race_name": "Eifel Grand Prix",
+      "years": [
+        2020
+      ],
+      "typical_laps": 60,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.13,
+          "degradation_s_per_lap": 0.0351
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0257
+        }
+      }
+    },
+    {
+      "race_name": "Emilia Romagna Grand Prix",
+      "years": [
+        2020,
+        2022
+      ],
+      "typical_laps": 63,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.645,
+          "degradation_s_per_lap": 0.0218
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.116,
+          "degradation_s_per_lap": 0.01
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.01
+        }
+      }
+    },
+    {
+      "race_name": "French Grand Prix",
+      "years": [
+        2019,
+        2021,
+        2022
+      ],
+      "typical_laps": 53,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.136,
+          "degradation_s_per_lap": 0.0372
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0404
+        }
+      }
+    },
+    {
+      "race_name": "Hungarian Grand Prix",
+      "years": [
+        2019,
+        2020,
+        2022,
+        2023
+      ],
+      "typical_laps": 70,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.637,
+          "degradation_s_per_lap": 0.1278
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.139,
+          "degradation_s_per_lap": 0.0581
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0633
+        }
+      }
+    },
+    {
+      "race_name": "Italian Grand Prix",
+      "years": [
+        2019,
+        2020,
+        2022,
+        2023
+      ],
+      "typical_laps": 53,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.619,
+          "degradation_s_per_lap": 0.1056
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.132,
+          "degradation_s_per_lap": 0.0511
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0628
+        }
+      }
+    },
+    {
+      "race_name": "Japanese Grand Prix",
+      "years": [
+        2019,
+        2023
+      ],
+      "typical_laps": 53,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.63,
+          "degradation_s_per_lap": 0.1014
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.122,
+          "degradation_s_per_lap": 0.096
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0589
+        }
+      }
+    },
+    {
+      "race_name": "Las Vegas Grand Prix",
+      "years": [
+        2023
+      ],
+      "typical_laps": 50,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.634,
+          "degradation_s_per_lap": 0.0777
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.128,
+          "degradation_s_per_lap": 0.0102
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.01
+        }
+      }
+    },
+    {
+      "race_name": "Mexico City Grand Prix",
+      "years": [
+        2019,
+        2022,
+        2023
+      ],
+      "typical_laps": 71,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.63,
+          "degradation_s_per_lap": 0.0651
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.144,
+          "degradation_s_per_lap": 0.0438
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0619
+        }
+      }
+    },
+    {
+      "race_name": "Miami Grand Prix",
+      "years": [
+        2022,
+        2023
+      ],
+      "typical_laps": 57,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.633,
+          "degradation_s_per_lap": 0.0612
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.12,
+          "degradation_s_per_lap": 0.0189
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0109
+        }
+      }
+    },
+    {
+      "race_name": "Monaco Grand Prix",
+      "years": [
+        2019,
+        2021,
+        2022,
+        2023
+      ],
+      "typical_laps": 78,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.64,
+          "degradation_s_per_lap": 0.0718
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.126,
+          "degradation_s_per_lap": 0.01
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0124
+        }
+      }
+    },
+    {
+      "race_name": "Portuguese Grand Prix",
+      "years": [
+        2020,
+        2021
+      ],
+      "typical_laps": 66,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.13,
+          "degradation_s_per_lap": 0.0351
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0257
+        }
+      }
+    },
+    {
+      "race_name": "Qatar Grand Prix",
+      "years": [
+        2023
+      ],
+      "typical_laps": 57,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0749
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.116,
+          "degradation_s_per_lap": 0.0715
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.01
+        }
+      }
+    },
+    {
+      "race_name": "Russian Grand Prix",
+      "years": [
+        2019,
+        2020
+      ],
+      "typical_laps": 53,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.13,
+          "degradation_s_per_lap": 0.0351
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0257
+        }
+      }
+    },
+    {
+      "race_name": "Sakhir Grand Prix",
+      "years": [
+        2020
+      ],
+      "typical_laps": 87,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.13,
+          "degradation_s_per_lap": 0.0351
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0257
+        }
+      }
+    },
+    {
+      "race_name": "Saudi Arabian Grand Prix",
+      "years": [
+        2022,
+        2023
+      ],
+      "typical_laps": 50,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.637,
+          "degradation_s_per_lap": 0.0531
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.126,
+          "degradation_s_per_lap": 0.01
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.01
+        }
+      }
+    },
+    {
+      "race_name": "Singapore Grand Prix",
+      "years": [
+        2019,
+        2023
+      ],
+      "typical_laps": 62,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.639,
+          "degradation_s_per_lap": 0.0447
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.148,
+          "degradation_s_per_lap": 0.0298
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0472
+        }
+      }
+    },
+    {
+      "race_name": "Spanish Grand Prix",
+      "years": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "typical_laps": 66,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.63,
+          "degradation_s_per_lap": 0.1019
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.133,
+          "degradation_s_per_lap": 0.0719
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0482
+        }
+      }
+    },
+    {
+      "race_name": "Styrian Grand Prix",
+      "years": [
+        2020
+      ],
+      "typical_laps": 71,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.13,
+          "degradation_s_per_lap": 0.0351
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0257
+        }
+      }
+    },
+    {
+      "race_name": "São Paulo Grand Prix",
+      "years": [
+        2019,
+        2022,
+        2023
+      ],
+      "typical_laps": 71,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.625,
+          "degradation_s_per_lap": 0.0597
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.14,
+          "degradation_s_per_lap": 0.0501
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0297
+        }
+      }
+    },
+    {
+      "race_name": "Tuscan Grand Prix",
+      "years": [
+        2020
+      ],
+      "typical_laps": 59,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.635,
+          "degradation_s_per_lap": 0.0676
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.13,
+          "degradation_s_per_lap": 0.0351
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0257
+        }
+      }
+    },
+    {
+      "race_name": "United States Grand Prix",
+      "years": [
+        2019,
+        2022,
+        2023
+      ],
+      "typical_laps": 56,
+      "tyres": {
+        "SOFT": {
+          "pace_vs_hard_s": -0.637,
+          "degradation_s_per_lap": 0.0645
+        },
+        "MEDIUM": {
+          "pace_vs_hard_s": -0.133,
+          "degradation_s_per_lap": 0.0416
+        },
+        "HARD": {
+          "pace_vs_hard_s": 0.0,
+          "degradation_s_per_lap": 0.0424
+        }
+      }
+    }
+  ],
+  "versions": {
+    "python": "3.10.20",
+    "scikit-learn": "1.5.2",
+    "pandas": "2.2.2",
+    "numpy": "1.26.4"
+  }
+}
