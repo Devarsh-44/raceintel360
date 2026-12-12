@@ -263,6 +263,35 @@ python -m pytest tests
 Train with the same scikit-learn version the server uses (pinned in `requirements.txt`),
 otherwise the saved model may not load.
 
+## Race Replay (what-if strategy)
+
+Replay real races from 2019–2023 and estimate how a driver would have finished on a
+different strategy. `data_pipeline/build_replay_data.py` extracts every race in the
+FastF1 cache (`cache/`) offline into `data/race_replay_laps.csv.gz` and
+`data/race_replay_meta.json` (classification, safety-car/VSC laps, pit loss measured
+from each race's green-flag stops).
+
+**How a what-if is calculated** (`strategy/race_replay.py`): the driver's real elapsed
+time at every lap is the baseline. The model only adds the *difference* the alternative
+makes: tyre compound and wear (from the tyre model), and the cost of the stops. A stop
+made when a safety car is already out on the in-lap costs half a green-flag stop (60%
+under a VSC), and tyre pace doesn't count on neutralised laps. Choosing the strategy the
+team actually ran reproduces the real result exactly. Not modelled: traffic, track
+position, other teams reacting. Wet races are excluded.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /replay/races` | Races with safety-car laps and measured pit loss |
+| `GET /replay/races/{race_key}` | Classification, every driver's real strategy and lap-by-lap elapsed time |
+| `POST /replay/what-if` | A driver's finish time and position on your strategy, optionally against a rival |
+| `GET /replay/races/{race_key}/best-call?driver=PER` | The model's best strategy for that driver, with (`hindsight=true`) or without knowing when the safety cars came out |
+
+```bash
+curl -X POST localhost:8000/replay/what-if -H "content-type: application/json" \
+  -d '{"race_key": "2022-saudi-arabian-grand-prix", "driver_code": "PER", "rival_code": "VER",
+       "stints": [{"compound": "SOFT", "laps": 20}, {"compound": "MEDIUM", "laps": 30}]}'
+```
+
 ## Configuration
 
 Edit `config/config.env` to configure:

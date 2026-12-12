@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.routes import laps as laps_routes
 from api.routes import races as races_routes
+from api.routes import replay as replay_routes
 from api.routes import strategy as strategy_routes
 
 logging.basicConfig(  #configure logging
@@ -28,6 +29,7 @@ app = FastAPI(   #create FastAPI app
         {"name": "Telemetry", "description": "On-demand FastF1 telemetry"},
         {"name": "Stats", "description": "DB row counts (optional)"},
         {"name": "Strategy", "description": "Race strategy simulation"},
+        {"name": "Race Replay", "description": "Real race strategies and what-if comparisons"},
         {"name": "AI Analysis", "description": "AI-powered strategy analysis"},
         {"name": "Analytics", "description": "Advanced analytics and comparisons"},
         {"name": "Drivers", "description": "Driver information and statistics"},
@@ -75,6 +77,7 @@ def healthz():
 app.include_router(races_routes.router, tags=["Races"]) #get race data
 app.include_router(laps_routes.router, tags=["Laps"]) #get lap data
 app.include_router(strategy_routes.router, tags=["Strategy"]) #get strategy simulation
+app.include_router(replay_routes.router, tags=["Race Replay"]) #real races and what-ifs
 
 
 for mod_name, tag in (  #optional routers

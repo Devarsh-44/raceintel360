@@ -175,3 +175,74 @@ def test_api_ai_strategy_without_openai(monkeypatch):
     r = client.post("/ai/strategy", json=body)
     assert r.status_code == 200, r.text
     assert r.json()["best_strategy"] == "one_stop"
+
+
+# ------------------------------------------------------------ race replay
+
+from strategy.race_replay import best_call, race_detail, what_if  # noqa: E402
+
+BAH23 = "2023-bahrain-grand-prix"
+
+
+def _team_strategy(race_key, code):
+    d = next(x for x in race_detail(race_key)["drivers"] if x["code"] == code)
+    return [{"compound": s["compound"], "laps": s["laps"]} for s in d["stints"]]
+
+
+def test_replay_classification_matches_real_result():
+    top = [d["code"] for d in race_detail(BAH23)["drivers"][:5]]
+    assert top == ["VER", "PER", "ALO", "SAI", "HAM"]
+
+
+def test_team_strategy_replays_the_real_race_exactly():
+    for code in ("VER", "ALO", "HAM"):
+        res = what_if(BAH23, code, _team_strategy(BAH23, code))
+        assert res["time_delta_s"] == 0
+        assert max(abs(x) for x in res["elapsed_delta_s"]) == 0
+
+
+def test_extra_stop_costs_time_and_rival_gap_is_reported():
+    team = _team_strategy(BAH23, "ALO")  # S-H-H, two stops
+    three = team[:-1] + [{"compound": "HARD", "laps": 10},
+                         {"compound": "SOFT", "laps": team[-1]["laps"] - 10}]
+    res = what_if(BAH23, "ALO", three, rival="PER")
+    assert res["time_delta_s"] > 10
+    assert len(res["rival"]["alternative_gap_s"]) == res["laps"]
+
+
+def test_safety_car_stop_is_cheaper():
+    """Saudi Arabia 2022: Pérez pitted on lap 15, one lap before the safety car."""
+    race = "2022-saudi-arabian-grand-prix"
+    early = what_if(race, "PER", [{"compound": "MEDIUM", "laps": 15}, {"compound": "HARD", "laps": 35}])
+    under_sc = what_if(race, "PER", [{"compound": "MEDIUM", "laps": 17}, {"compound": "HARD", "laps": 33}])
+    assert early["time_delta_s"] == 0
+    assert under_sc["time_delta_s"] < -5
+
+
+def test_best_call_never_worse_with_hindsight():
+    hind = best_call(BAH23, "ALO", hindsight=True)["best"][0]["time_delta_s"]
+    planned = best_call(BAH23, "ALO", hindsight=False)["best"][0]["time_delta_s"]
+    assert hind <= planned
+
+
+def test_what_if_rejects_dnf_and_wrong_distance():
+    with pytest.raises(ValueError, match="did not finish"):
+        what_if(BAH23, "LEC", [{"compound": "HARD", "laps": 39}])
+    with pytest.raises(ValueError, match="add up"):
+        what_if(BAH23, "ALO", [{"compound": "HARD", "laps": 20}, {"compound": "SOFT", "laps": 20}])
+
+
+def test_api_replay_endpoints():
+    races = client.get("/replay/races").json()["races"]
+    assert any(r["race_key"] == BAH23 for r in races)
+    detail = client.get(f"/replay/races/{BAH23}").json()
+    assert detail["drivers"][0]["code"] == "VER" and "tyres" in detail
+    r = client.post("/replay/what-if", json={
+        "race_key": BAH23, "driver_code": "ALO", "rival_code": "PER",
+        "stints": [{"compound": "SOFT", "laps": 18}, {"compound": "HARD", "laps": 39}]})
+    assert r.status_code == 200, r.text
+    assert client.get(f"/replay/races/{BAH23}/best-call", params={"driver": "ALO"}).status_code == 200
+    assert client.get("/replay/races/1999-nowhere").status_code == 404
+    assert client.post("/replay/what-if", json={
+        "race_key": BAH23, "driver_code": "LEC",
+        "stints": [{"compound": "HARD", "laps": 39}]}).status_code == 422
