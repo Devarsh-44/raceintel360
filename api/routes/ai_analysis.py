@@ -1,23 +1,18 @@
 # api/routes/ai_analysis.py
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from pathlib import Path
-import json
-import joblib
 import os
 
 from dotenv import load_dotenv  # load .env
 
-from strategy.strategy_simulator import simulate_strategy
+from strategy.lap_model import ModelNotAvailable
+from strategy.strategy_simulator import RaceContext, simulate
 
 # Load environment variables from .env at project root
 load_dotenv()
 
 router = APIRouter()
-
-MODEL_PATH = Path("models/lap_time_model.pkl")
-FEATURE_PATH = Path("models/lap_model_features.json")
 
 
 class Stint(BaseModel):
@@ -57,41 +52,34 @@ class HistoryQuestion(ChatRequest):
 
 def _run_simulation(req: AgentRequest) -> list[dict]:
     """Run simulator for all strategies and return sorted results."""
-    model = joblib.load(MODEL_PATH)
-    with open(FEATURE_PATH) as f:
-        feature_columns = json.load(f)
-
+    ctx = RaceContext(
+        year=req.year,
+        race_name=req.race_name,
+        driver_code=req.driver_code.upper(),
+        total_laps=req.total_laps,
+    )
     results: list[dict] = []
 
     for strat in req.strategies:
         stints = [s.model_dump() for s in strat.stints]
-
-        total_time, lap_times = simulate_strategy(
-            model,
-            feature_columns,
-            year=req.year,
-            round_number=req.round_number,
-            race_name=req.race_name,
-            driver_code=req.driver_code,
-            total_laps=req.total_laps,
-            stints=stints,
-            pit_loss_s=22.0,
-            starting_position=1,
-        )
-
-        avg_lap = (
-            round(sum(lap_times) / len(lap_times), 3)
-            if lap_times
-            else None
-        )
+        try:
+            res = simulate(ctx, stints)
+        except ModelNotAvailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=422, detail=f"Strategy '{strat.name}': {exc}"
+            ) from exc
 
         results.append(
             {
                 "strategy": strat.name,
                 "stints": stints,
-                "total_time_s": float(total_time),
-                "total_time_min": float(round(total_time / 60.0, 2)),
-                "avg_lap_s": float(avg_lap) if avg_lap is not None else None,
+                "total_time_s": round(res.total_time_s, 3),
+                "total_time_min": round(res.total_time_s / 60.0, 2),
+                "avg_lap_s": round(res.total_time_s / len(res.lap_times), 3),
+                "pit_laps": res.pit_laps,
+                "rule_compliant": res.rule_compliant,
             }
         )
 

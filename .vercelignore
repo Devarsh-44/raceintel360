@@ -1,0 +1,7 @@
+# Files used only offline (training, data extraction, tests). Leaving them
+# out keeps the Python function under Vercel's bundle size limit; the API
+# reads only models/ and data/race_replay_*.
+cache/
+data/lap_model_dataset.csv
+tests/
+scripts/

@@ -1,0 +1,184 @@
+{
+  "fitted_on_years": "2022+",
+  "reference_compound": "HARD",
+  "global": {
+    "fuel": 0.04383,
+    "is_SOFT": -0.63545,
+    "is_MEDIUM": -0.12953,
+    "age_SOFT": 0.06762,
+    "age_MEDIUM": 0.03507,
+    "age_HARD": 0.02574,
+    "stint1": 0.18867,
+    "early": 0.17017
+  },
+  "per_track": {
+    "Abu Dhabi Grand Prix": {
+      "is_SOFT": 0.00464,
+      "is_MEDIUM": -0.00404,
+      "age_SOFT": 0.0495,
+      "age_MEDIUM": 0.05512,
+      "age_HARD": 0.0259
+    },
+    "Australian Grand Prix": {
+      "is_SOFT": -0.00189,
+      "is_MEDIUM": -0.00925,
+      "age_SOFT": -0.00957,
+      "age_MEDIUM": -0.0161,
+      "age_HARD": -0.01574
+    },
+    "Austrian Grand Prix": {
+      "is_SOFT": 7e-05,
+      "is_MEDIUM": -0.00295,
+      "age_SOFT": 0.00036,
+      "age_MEDIUM": 0.03335,
+      "age_HARD": 0.0508
+    },
+    "Azerbaijan Grand Prix": {
+      "is_SOFT": -0.00316,
+      "is_MEDIUM": -0.00788,
+      "age_SOFT": -0.02598,
+      "age_MEDIUM": -0.01791,
+      "age_HARD": -0.01574
+    },
+    "Bahrain Grand Prix": {
+      "is_SOFT": 0.02107,
+      "is_MEDIUM": -0.01003,
+      "age_SOFT": 0.05759,
+      "age_MEDIUM": 0.05143,
+      "age_HARD": 0.03203
+    },
+    "Belgian Grand Prix": {
+      "is_SOFT": 0.00315,
+      "is_MEDIUM": -0.00765,
+      "age_SOFT": 0.02175,
+      "age_MEDIUM": 0.09432,
+      "age_HARD": 0.07182
+    },
+    "British Grand Prix": {
+      "is_SOFT": 0.00658,
+      "is_MEDIUM": 0.00113,
+      "age_SOFT": -0.03062,
+      "age_MEDIUM": -0.02197,
+      "age_HARD": -0.01574
+    },
+    "Canadian Grand Prix": {
+      "is_SOFT": 0.00045,
+      "is_MEDIUM": 0.0031,
+      "age_SOFT": 0.00189,
+      "age_MEDIUM": 0.00189,
+      "age_HARD": 0.00826
+    },
+    "Dutch Grand Prix": {
+      "is_SOFT": 0.00169,
+      "is_MEDIUM": -0.00585,
+      "age_SOFT": 0.00153,
+      "age_MEDIUM": 0.01039,
+      "age_HARD": 0.01566
+    },
+    "Emilia Romagna Grand Prix": {
+      "is_SOFT": -0.00982,
+      "is_MEDIUM": 0.01388,
+      "age_SOFT": -0.0458,
+      "age_MEDIUM": -0.02507,
+      "age_HARD": -0.01574
+    },
+    "French Grand Prix": {
+      "is_SOFT": 0.0,
+      "is_MEDIUM": -0.00646,
+      "age_SOFT": 0.0,
+      "age_MEDIUM": 0.00217,
+      "age_HARD": 0.01463
+    },
+    "Hungarian Grand Prix": {
+      "is_SOFT": -0.00185,
+      "is_MEDIUM": -0.00966,
+      "age_SOFT": 0.0602,
+      "age_MEDIUM": 0.02303,
+      "age_HARD": 0.03761
+    },
+    "Italian Grand Prix": {
+      "is_SOFT": 0.01674,
+      "is_MEDIUM": -0.00235,
+      "age_SOFT": 0.03794,
+      "age_MEDIUM": 0.01603,
+      "age_HARD": 0.03703
+    },
+    "Japanese Grand Prix": {
+      "is_SOFT": 0.00539,
+      "is_MEDIUM": 0.00747,
+      "age_SOFT": 0.03378,
+      "age_MEDIUM": 0.06095,
+      "age_HARD": 0.03312
+    },
+    "Las Vegas Grand Prix": {
+      "is_SOFT": 0.00135,
+      "is_MEDIUM": 0.00145,
+      "age_SOFT": 0.01005,
+      "age_MEDIUM": -0.02486,
+      "age_HARD": -0.01574
+    },
+    "Mexico City Grand Prix": {
+      "is_SOFT": 0.00519,
+      "is_MEDIUM": -0.01467,
+      "age_SOFT": -0.0025,
+      "age_MEDIUM": 0.0087,
+      "age_HARD": 0.03621
+    },
+    "Miami Grand Prix": {
+      "is_SOFT": 0.00217,
+      "is_MEDIUM": 0.00961,
+      "age_SOFT": -0.00641,
+      "age_MEDIUM": -0.01617,
+      "age_HARD": -0.01487
+    },
+    "Monaco Grand Prix": {
+      "is_SOFT": -0.00503,
+      "is_MEDIUM": 0.00378,
+      "age_SOFT": 0.00423,
+      "age_MEDIUM": -0.02507,
+      "age_HARD": -0.01332
+    },
+    "Qatar Grand Prix": {
+      "is_SOFT": 0.00085,
+      "is_MEDIUM": 0.01396,
+      "age_SOFT": 0.00729,
+      "age_MEDIUM": 0.03646,
+      "age_HARD": -0.01574
+    },
+    "Saudi Arabian Grand Prix": {
+      "is_SOFT": -0.00133,
+      "is_MEDIUM": 0.00331,
+      "age_SOFT": -0.01449,
+      "age_MEDIUM": -0.02507,
+      "age_HARD": -0.01574
+    },
+    "Singapore Grand Prix": {
+      "is_SOFT": -0.00361,
+      "is_MEDIUM": -0.01815,
+      "age_SOFT": -0.02289,
+      "age_MEDIUM": -0.0053,
+      "age_HARD": 0.02143
+    },
+    "Spanish Grand Prix": {
+      "is_SOFT": 0.00504,
+      "is_MEDIUM": -0.00342,
+      "age_SOFT": 0.0343,
+      "age_MEDIUM": 0.03684,
+      "age_HARD": 0.02242
+    },
+    "São Paulo Grand Prix": {
+      "is_SOFT": 0.01031,
+      "is_MEDIUM": -0.01037,
+      "age_SOFT": -0.00797,
+      "age_MEDIUM": 0.01505,
+      "age_HARD": 0.004
+    },
+    "United States Grand Prix": {
+      "is_SOFT": -0.00182,
+      "is_MEDIUM": -0.00337,
+      "age_SOFT": -0.00315,
+      "age_MEDIUM": 0.00652,
+      "age_HARD": 0.01666
+    }
+  }
+}

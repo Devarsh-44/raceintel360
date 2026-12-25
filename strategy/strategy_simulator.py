@@ -1,191 +1,289 @@
-"""Strategy simulator for F1 race strategy analysis."""
+"""Race strategy simulation and optimisation on top of the lap-time model.
 
-import json
-from pathlib import Path
+All lap predictions go through strategy.lap_model, which builds features
+the same way as training. Each strategy (or the whole optimiser search) is
+predicted in one batched model call.
+"""
 
-import joblib  # pyright: ignore[reportMissingImports]
+from __future__ import annotations
+
+import itertools
+from dataclasses import dataclass, field
+
 import numpy as np
-import pandas as pd
 
-MODEL_PATH = Path("models") / "lap_time_model.pkl"
-FEATURE_PATH = Path("models") / "lap_model_features.json"
+from strategy.lap_model import DRY_COMPOUNDS, WET_COMPOUNDS, predict_laps
 
+VALID_COMPOUNDS = DRY_COMPOUNDS
 
-def load_model_and_features():
-    """Load the trained model and feature columns."""
-    model = joblib.load(MODEL_PATH)
-    with open(FEATURE_PATH) as f:
-        feature_columns = json.load(f)
-    print(f"Loaded model and {len(feature_columns)} feature columns")
-    return model, feature_columns
+DEFAULT_PIT_LOSS_S = 22.0
 
 
-def simulate_simple_lap(model, feature_columns):
-    """Simulate a single lap with example data."""
-    # Example row similar to training data
-    example = {
-        "year": 2021,
-        "round": 1,
-        "lap_number": 10,
-        "lap_in_stint": 5,
-        "fuel_lap_from_end": 47,
-        "stint": 1,
-        "tyre_life": 5,
-        "position": 1,
-        "driver_code": "VER",
-        "compound": "MEDIUM",
-        "race_name": "Bahrain Grand Prix",
+@dataclass
+class RaceContext:
+    year: int
+    race_name: str
+    driver_code: str
+    total_laps: int
+    pit_loss_s: float = DEFAULT_PIT_LOSS_S
+    starting_position: int = 1
+
+
+@dataclass
+class SimulationResult:
+    total_time_s: float
+    lap_times: list[float]
+    pit_laps: list[int]
+    compounds_used: list[str]
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def rule_compliant(self) -> bool:
+        """F1 dry-race rule: at least two different dry compounds."""
+        used = set(self.compounds_used)
+        if used & set(WET_COMPOUNDS):
+            return True
+        return len(used & set(DRY_COMPOUNDS)) >= 2
+
+
+def validate_stints(stints: list[dict], total_laps: int) -> list[dict]:
+    if not stints:
+        raise ValueError("A strategy needs at least one stint.")
+    clean = []
+    for i, s in enumerate(stints, start=1):
+        compound = str(s["compound"]).upper()
+        laps = int(s["laps"])
+        if compound not in VALID_COMPOUNDS:
+            raise ValueError(
+                f"Stint {i}: unknown compound '{s['compound']}'. "
+                f"Use one of {', '.join(VALID_COMPOUNDS)}."
+            )
+        if laps < 1:
+            raise ValueError(f"Stint {i}: laps must be at least 1.")
+        clean.append({"compound": compound, "laps": laps})
+    covered = sum(s["laps"] for s in clean)
+    if covered != total_laps:
+        raise ValueError(
+            f"Stints cover {covered} laps but the race has {total_laps}. "
+            "Stint laps must add up to the race distance."
+        )
+    return clean
+
+
+def _lap_row(ctx: RaceContext, lap: int, stint: int, compound: str, tyre_age: int) -> dict:
+    return {
+        "year": ctx.year,
+        "lap_number": lap,
+        "fuel_lap_from_end": ctx.total_laps - lap,
+        "stint": stint,
+        "tyre_life": tyre_age,
+        "position": ctx.starting_position,
+        "driver_code": ctx.driver_code,
+        "compound": compound,
+        "race_name": ctx.race_name,
     }
 
-    df = pd.DataFrame([example])
-    df = pd.get_dummies(
-        df, columns=["driver_code", "compound", "race_name"], drop_first=True
-    )
-    df = df.reindex(columns=feature_columns, fill_value=0)
 
-    pred = model.predict(df)
-    print(f"Predicted lap time: {pred[0]:.3f} seconds")
+def simulate(ctx: RaceContext, stints: list[dict]) -> SimulationResult:
+    """Simulate one strategy. Stint laps must add up to ctx.total_laps.
+
+    Tyres are assumed new at the start of each stint. The pit loss is added
+    to the in-lap of each stop.
+    """
+    stints = validate_stints(stints, ctx.total_laps)
+
+    rows, pit_laps, lap = [], [], 0
+    for stint_no, s in enumerate(stints, start=1):
+        for age in range(1, s["laps"] + 1):
+            lap += 1
+            rows.append(_lap_row(ctx, lap, stint_no, s["compound"], age))
+        if lap < ctx.total_laps:
+            pit_laps.append(lap)
+
+    lap_times = predict_laps(rows).astype(float)
+    for p in pit_laps:
+        lap_times[p - 1] += ctx.pit_loss_s
+
+    result = SimulationResult(
+        total_time_s=float(lap_times.sum()),
+        lap_times=[round(float(t), 3) for t in lap_times],
+        pit_laps=pit_laps,
+        compounds_used=[s["compound"] for s in stints],
+    )
+    if not result.rule_compliant:
+        result.warnings.append(
+            "Uses only one dry compound; F1 rules require two in a dry race."
+        )
+    return result
 
 
 def simulate_strategy(
-    model,
-    feature_columns,
+    model=None,
+    feature_columns=None,
+    *,
     year,
-    round_number,
     race_name,
     driver_code,
     total_laps,
     stints,
-    pit_loss_s=22.0,
+    pit_loss_s=DEFAULT_PIT_LOSS_S,
     starting_position=1,
+    round_number=None,
 ):
+    """Backwards-compatible wrapper: returns (total_time, lap_times).
+
+    `model`, `feature_columns` and `round_number` are ignored; the model is
+    loaded and cached by strategy.lap_model.
     """
-    Simulate a race strategy and return total time and lap times.
+    ctx = RaceContext(year, race_name, driver_code, total_laps, pit_loss_s, starting_position)
+    res = simulate(ctx, stints)
+    return res.total_time_s, res.lap_times
 
-    Args:
-        model: Trained lap time prediction model
-        feature_columns: List of feature column names
-        year: Race year
-        round_number: Race round number
-        race_name: Race name
-        driver_code: Driver code (e.g., "VER")
-        total_laps: Total number of laps in the race
-        stints: List of stint dictionaries with "compound" and "laps" keys
-        pit_loss_s: Time lost in pit stop (seconds)
-        starting_position: Starting grid position
 
-    Returns:
-        Tuple of (total_time, lap_times)
+# --------------------------------------------------------------------------
+# Optimiser
+# --------------------------------------------------------------------------
+
+def _stint_cost_table(ctx: RaceContext, compounds: list[str], max_stints: int) -> np.ndarray:
+    """cost[s, c, start, n] = time of an n-lap stint on compound c, as stint
+    number s+1, beginning on lap start (1-based). Built from one batched
+    prediction of every (stint, compound, lap, tyre age) combination.
     """
-    lap_times = []
-    current_lap = 0
-    laps_remaining = total_laps
-    stint_index = 0
+    n_laps = ctx.total_laps
+    rows, index = [], []
+    for s in range(max_stints):
+        for c, compound in enumerate(compounds):
+            for lap in range(1, n_laps + 1):
+                for age in range(1, lap + 1):
+                    rows.append(_lap_row(ctx, lap, s + 1, compound, age))
+                    index.append((s, c, lap, age))
+    preds = predict_laps(rows)
 
-    for stint in stints:
-        stint_index += 1
-        compound = stint["compound"]
-        stint_len = min(stint["laps"], laps_remaining)
+    per_lap = np.full((max_stints, len(compounds), n_laps + 2, n_laps + 1), np.nan)
+    s_i, c_i, l_i, a_i = np.array(index).T
+    per_lap[s_i, c_i, l_i, a_i] = preds
 
-        for i in range(stint_len):
-            current_lap += 1
-            lap_in_stint = i + 1
-            fuel_lap_from_end = total_laps - current_lap
-            tyre_life = lap_in_stint
+    cost = np.full((max_stints, len(compounds), n_laps + 2, n_laps + 1), np.inf)
+    for s in range(max_stints):
+        for c in range(len(compounds)):
+            for start in range(1, n_laps + 1):
+                n = np.arange(1, n_laps - start + 2)
+                laps = per_lap[s, c, start + n - 1, n]
+                cost[s, c, start, 1 : len(n) + 1] = np.cumsum(laps)
+    return cost
 
-            df = pd.DataFrame(
-                [
-                    {
-                        "year": year,
-                        "round": round_number,
-                        "race_name": race_name,
-                        "driver_code": driver_code,
-                        "lap_number": current_lap,
-                        "lap_in_stint": lap_in_stint,
-                        "fuel_lap_from_end": fuel_lap_from_end,
-                        "stint": stint_index,
-                        "compound": compound,
-                        "tyre_life": tyre_life,
-                        "position": starting_position,
-                    }
-                ]
+
+def optimise(
+    ctx: RaceContext,
+    compounds: list[str] | None = None,
+    max_stops: int = 2,
+    min_stint_laps: int = 5,
+    max_stint_laps: int | None = None,
+    require_two_compounds: bool = True,
+    top_n: int = 5,
+) -> list[dict]:
+    """Search every strategy with 1..max_stops stops and return the fastest.
+
+    The search is exhaustive over pit laps and compound orders (2-stop on a
+    60-lap race is ~40k strategies); it is fast because each stint's cost is
+    looked up from a precomputed table.
+    """
+    compounds = [c.upper() for c in (compounds or list(DRY_COMPOUNDS))]
+    bad = [c for c in compounds if c not in VALID_COMPOUNDS]
+    if bad:
+        raise ValueError(f"Unknown compounds: {bad}")
+    if not 1 <= max_stops <= 3:
+        raise ValueError("max_stops must be between 1 and 3.")
+    n = ctx.total_laps
+    max_stint_laps = max_stint_laps or n
+    if min_stint_laps * 2 > n:
+        raise ValueError("min_stint_laps is too large for this race distance.")
+
+    cost = _stint_cost_table(ctx, compounds, max_stops + 1)
+    candidates: list[tuple[float, tuple, tuple]] = []
+
+    for stops in range(1, max_stops + 1):
+        n_stints = stops + 1
+        # Every pit-lap combination as rows of stint boundaries.
+        pits = np.array(list(itertools.combinations(range(1, n), stops)), dtype=int)
+        bounds = np.column_stack(
+            [np.zeros(len(pits), dtype=int), pits, np.full(len(pits), n)]
+        )
+        lengths = np.diff(bounds, axis=1)
+        ok = (lengths.min(axis=1) >= min_stint_laps) & (lengths.max(axis=1) <= max_stint_laps)
+        bounds, lengths = bounds[ok], lengths[ok]
+        if not len(lengths):
+            continue
+        for order in itertools.product(range(len(compounds)), repeat=n_stints):
+            names = tuple(compounds[i] for i in order)
+            if require_two_compounds and len(set(names) & set(DRY_COMPOUNDS)) < 2:
+                continue
+            totals = stops * ctx.pit_loss_s + sum(
+                cost[s, order[s], bounds[:, s] + 1, lengths[:, s]] for s in range(n_stints)
             )
-            df = pd.get_dummies(
-                df, columns=["driver_code", "compound", "race_name"], drop_first=True
-            )
-            df = df.reindex(columns=feature_columns, fill_value=0)
+            best = int(np.argmin(totals))
+            # Only the best pit timing per compound sequence is ever reported.
+            candidates.append((float(totals[best]), names, tuple(int(x) for x in lengths[best])))
 
-            pred = float(model.predict(df)[0])
-            lap_times.append(pred)
+    if not candidates:
+        raise ValueError("No strategy satisfies the given constraints.")
 
-        laps_remaining -= stint_len
-        if laps_remaining > 0:
-            lap_times.append(pit_loss_s)
+    candidates.sort(key=lambda c: c[0])
+    best_time = candidates[0][0]
+    results, seen = [], set()
+    for total, names, lengths in candidates:
+        # Keep only the best pit timing for each compound sequence, so the
+        # top-N shows genuinely different strategies.
+        if names in seen:
+            continue
+        seen.add(names)
+        results.append(
+            {
+                "name": f"{len(names) - 1}-stop " + "-".join(c[0] for c in names),
+                "stops": len(names) - 1,
+                "stints": [{"compound": c, "laps": l} for c, l in zip(names, lengths)],
+                "pit_laps": list(itertools.accumulate(lengths))[:-1],
+                "total_time_s": round(total, 3),
+                "gap_to_best_s": round(total - best_time, 3),
+            }
+        )
+        if len(results) >= top_n:
+            break
+    return results
 
-    total_time = sum(lap_times)
-    return total_time, lap_times
+
+def degradation_curves(ctx: RaceContext, compounds: list[str], max_age: int, start_lap: int) -> dict:
+    """Predicted lap time vs tyre age for each compound, from start_lap,
+    with fuel burning off as the stint goes on."""
+    out = {}
+    for compound in compounds:
+        laps = range(start_lap, min(start_lap + max_age, ctx.total_laps + 1))
+        rows = [_lap_row(ctx, lap, 1, compound.upper(), lap - start_lap + 1) for lap in laps]
+        preds = predict_laps(rows)
+        out[compound.upper()] = [
+            {"tyre_age": i + 1, "lap": lap, "lap_time_s": round(float(t), 3)}
+            for i, (lap, t) in enumerate(zip(laps, preds))
+        ]
+    return out
 
 
 def main():
-    """Main function for testing strategy simulation."""
-    # Load model + feature columns
-    model, feature_columns = load_model_and_features()
+    ctx = RaceContext(year=2023, race_name="Bahrain Grand Prix", driver_code="VER", total_laps=57)
+    for name, stints in {
+        "one_stop M-H": [{"compound": "MEDIUM", "laps": 27}, {"compound": "HARD", "laps": 30}],
+        "two_stop S-M-H": [
+            {"compound": "SOFT", "laps": 15},
+            {"compound": "MEDIUM", "laps": 20},
+            {"compound": "HARD", "laps": 22},
+        ],
+    }.items():
+        r = simulate(ctx, stints)
+        print(f"{name:15s} {r.total_time_s:8.2f} s  pits {r.pit_laps}")
 
-    # Total laps for the race you want to simulate
-    total_laps = 57  # example: Bahrain 2021
-
-    # Define example strategies
-    one_stop = [
-        {"compound": "MEDIUM", "laps": 27},
-        {"compound": "HARD", "laps": 30},
-    ]
-
-    two_stop = [
-        {"compound": "SOFT", "laps": 15},
-        {"compound": "MEDIUM", "laps": 20},
-        {"compound": "HARD", "laps": 22},
-    ]
-
-    # Simulate both
-    t1, laps1 = simulate_strategy(
-        model,
-        feature_columns,
-        year=2021,
-        round_number=1,
-        race_name="Bahrain Grand Prix",
-        driver_code="VER",
-        total_laps=total_laps,
-        stints=one_stop,
-        pit_loss_s=22.0,
-        starting_position=1,
-    )
-
-    t2, laps2 = simulate_strategy(
-        model,
-        feature_columns,
-        year=2021,
-        round_number=1,
-        race_name="Bahrain Grand Prix",
-        driver_code="VER",
-        total_laps=total_laps,
-        stints=two_stop,
-        pit_loss_s=22.0,
-        starting_position=1,
-    )
-
-    # Print results
-    print(f"One-stop total time : {t1:.2f} s  (≈ {t1/60:.2f} min)")
-    print(f"Two-stop total time : {t2:.2f} s  (≈ {t2/60:.2f} min)")
-    diff = t2 - t1
-    print(f"Difference (two-stop - one-stop): {diff:.2f} s")
-    if diff < 0:
-        print("→ Two-stop is faster.")
-    elif diff > 0:
-        print("→ One-stop is faster.")
-    else:
-        print("→ Both strategies are equal according to the model.")
+    print("\nOptimiser top 5:")
+    for r in optimise(ctx):
+        print(f"  {r['name']:14s} {r['total_time_s']:9.2f} s  +{r['gap_to_best_s']:.2f}  pits {r['pit_laps']}")
 
 
 if __name__ == "__main__":
     main()
-

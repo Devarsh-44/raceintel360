@@ -1,11 +1,13 @@
 
 import logging
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.routes import laps as laps_routes
 from api.routes import races as races_routes
+from api.routes import replay as replay_routes
 from api.routes import strategy as strategy_routes
 
 logging.basicConfig(  #configure logging
@@ -28,6 +30,7 @@ app = FastAPI(   #create FastAPI app
         {"name": "Telemetry", "description": "On-demand FastF1 telemetry"},
         {"name": "Stats", "description": "DB row counts (optional)"},
         {"name": "Strategy", "description": "Race strategy simulation"},
+        {"name": "Race Replay", "description": "Real race strategies and what-if comparisons"},
         {"name": "AI Analysis", "description": "AI-powered strategy analysis"},
         {"name": "Analytics", "description": "Advanced analytics and comparisons"},
         {"name": "Drivers", "description": "Driver information and statistics"},
@@ -41,18 +44,28 @@ def health():
         "service": "RaceIntel360 API"
     }
 
-# CORS for local + HF Spaces
-app.add_middleware(  
+# CORS: the deployed frontends, their Vercel preview URLs, HF Spaces and
+# local dev servers on any port. Starlette matches allow_origins exactly (no
+# wildcards), so patterns go in allow_origin_regex. Extra origins can be added
+# without a code change through CORS_ORIGINS (comma-separated).
+CORS_ORIGINS = [
+    "https://ri360.vercel.app",
+    "https://raceintel360-frontend.vercel.app",
+    "https://devarshkotak.com",
+    "https://www.devarshkotak.com",
+] + [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+
+CORS_ORIGIN_REGEX = (
+    r"https?://(localhost|127\.0\.0\.1)(:\d+)?"
+    r"|https://(ri360|raceintel360|raceintel360-frontend)-[a-z0-9-]+\.vercel\.app"
+    r"|https://[a-z0-9-]+\.hf\.(space|live)"
+)
+
+app.add_middleware(
     CORSMiddleware,
-    allow_origins=[  #list of allowed origins
-        "http://127.0.0.1:8000",
-        "http://localhost:8000",
-        "http://127.0.0.1:3000",
-        "http://localhost:3000",
-        "https://*.hf.space",
-        "https://*.hf.live",
-    ],
-    allow_credentials=True, #allow credentials  
+    allow_origins=CORS_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -75,6 +88,7 @@ def healthz():
 app.include_router(races_routes.router, tags=["Races"]) #get race data
 app.include_router(laps_routes.router, tags=["Laps"]) #get lap data
 app.include_router(strategy_routes.router, tags=["Strategy"]) #get strategy simulation
+app.include_router(replay_routes.router, tags=["Race Replay"]) #real races and what-ifs
 
 
 for mod_name, tag in (  #optional routers
