@@ -246,3 +246,22 @@ def test_api_replay_endpoints():
     assert client.post("/replay/what-if", json={
         "race_key": BAH23, "driver_code": "LEC",
         "stints": [{"compound": "HARD", "laps": 39}]}).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "origin, allowed",
+    [
+        ("https://ri360.vercel.app", True),
+        ("https://ri360-git-main-someone.vercel.app", True),
+        ("http://localhost:5173", True),
+        ("https://my-space.hf.space", True),
+        ("https://evil.example.com", False),
+        ("https://ri360.vercel.app.evil.com", False),
+    ],
+)
+def test_cors_allows_frontends_only(origin, allowed):
+    r = client.options(
+        "/health",
+        headers={"Origin": origin, "Access-Control-Request-Method": "GET"},
+    )
+    assert (r.headers.get("access-control-allow-origin") == origin) is allowed

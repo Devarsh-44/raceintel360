@@ -1,5 +1,6 @@
 
 import logging
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -43,18 +44,28 @@ def health():
         "service": "RaceIntel360 API"
     }
 
-# CORS for local + HF Spaces
-app.add_middleware(  
+# CORS: the deployed frontends, their Vercel preview URLs, HF Spaces and
+# local dev servers on any port. Starlette matches allow_origins exactly (no
+# wildcards), so patterns go in allow_origin_regex. Extra origins can be added
+# without a code change through CORS_ORIGINS (comma-separated).
+CORS_ORIGINS = [
+    "https://ri360.vercel.app",
+    "https://raceintel360-frontend.vercel.app",
+    "https://devarshkotak.com",
+    "https://www.devarshkotak.com",
+] + [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+
+CORS_ORIGIN_REGEX = (
+    r"https?://(localhost|127\.0\.0\.1)(:\d+)?"
+    r"|https://(ri360|raceintel360|raceintel360-frontend)-[a-z0-9-]+\.vercel\.app"
+    r"|https://[a-z0-9-]+\.hf\.(space|live)"
+)
+
+app.add_middleware(
     CORSMiddleware,
-    allow_origins=[  #list of allowed origins
-        "http://127.0.0.1:8000",
-        "http://localhost:8000",
-        "http://127.0.0.1:3000",
-        "http://localhost:3000",
-        "https://*.hf.space",
-        "https://*.hf.live",
-    ],
-    allow_credentials=True, #allow credentials  
+    allow_origins=CORS_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
